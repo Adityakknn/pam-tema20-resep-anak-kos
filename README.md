@@ -87,15 +87,15 @@ Tampilan setelah pengguna menyelesaikan proses pengisian data resep.
 
 ### 1. Tampilan Home.
 
-![Kondisi Home]<img width="720" height="1576" alt="WhatsApp Image 2026-12-01 at 20 22 05" src="https://github.com/user-attachments/assets/3d68f350-d166-4ecd-bd8c-9e9895793a2a" />
+<img width="720" height="1576" alt="WhatsApp Image 2026-12-01 at 20 22 05" src="https://github.com/user-attachments/assets/3d68f350-d166-4ecd-bd8c-9e9895793a2a" />
 
 ### 2. Tampilan Tambah Resep.
 
-![Kondisi Tambah Resep]<img width="720" height="1576" alt="WhatsApp Image 2026-12-01 at 20 21 24" src="https://github.com/user-attachments/assets/f6a305c8-4d74-48cf-b24a-d23dcd84dd17" />
+<img width="720" height="1576" alt="WhatsApp Image 2026-12-01 at 20 21 24" src="https://github.com/user-attachments/assets/f6a305c8-4d74-48cf-b24a-d23dcd84dd17" />
 
 ### 3. Tampilan Detail Resep.
 
-![Kondisi Detail Resep]<img width="720" height="1576" alt="WhatsApp Image 2026-12-01 at 20 21 24 (1)" src="https://github.com/user-attachments/assets/0e95da5c-a15a-4d70-b10d-cfa76b2d8e8b" />
+<img width="720" height="1576" alt="WhatsApp Image 2026-12-01 at 20 21 24 (1)" src="https://github.com/user-attachments/assets/0e95da5c-a15a-4d70-b10d-cfa76b2d8e8b" />
 
 
 ## 🎯 Tujuan Proyek
