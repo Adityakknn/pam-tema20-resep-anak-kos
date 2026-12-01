@@ -85,9 +85,18 @@ Tampilan setelah pengguna menyelesaikan proses pengisian data resep.
 
 ### Minggu 5 — Navigasi Antar Layar
 
-Mengimplementasikan
+### Tampilan Home.
 
-![Kondisi Akhir](<img width="720" height="1576" alt="WhatsApp Image 2026-12-01 at 19 59 49" src="https://github.com/user-attachments/assets/d7555a34-69f1-4fd8-93f3-bd9da50cb01a" />)
+![Kondisi Home](<img width="720" height="1576" alt="WhatsApp Image 2026-12-01 at 20 22 05" src="https://github.com/user-attachments/assets/14b1733c-beb0-4d28-b231-0c834cb62452" />)
+
+### Tampilan Tambah Resep.
+
+![Kondisi Tambah Resep](<img width="720" height="1576" alt="WhatsApp Image 2026-12-01 at 20 21 24" src="https://github.com/user-attachments/assets/36c699c5-2e8b-4ebd-b96a-879aeb664ba5" />)
+
+### Tampilan Detail Resep.
+
+![Kondisi Detail Resep]<img width="720" height="1576" alt="WhatsApp Image 2026-12-01 at 20 21 24 (1)" src="https://github.com/user-attachments/assets/0e95da5c-a15a-4d70-b10d-cfa76b2d8e8b" />
+
 
 ## 🎯 Tujuan Proyek
 
