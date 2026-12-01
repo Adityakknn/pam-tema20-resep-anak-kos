@@ -31,11 +31,15 @@ import com.example.pam_tema20_resep_anak_kos.ui.LayarDetail
 import com.example.pam_tema20_resep_anak_kos.ui.LayarProfil
 import com.example.pam_tema20_resep_anak_kos.ui.LayarRiwayat // TODO: TAMBAHAN RUTE BARU
 import com.example.pam_tema20_resep_anak_kos.ui.LayarUtama
+import com.example.pam_tema20_resep_anak_kos.ui.DaftarResepViewModel // TODO: TAMBAHAN REST API
+import com.example.pam_tema20_resep_anak_kos.ui.DaftarUiState // TODO: TAMBAHAN REST API
 
 @Composable
 fun App() {
     val nav = rememberNavController()
-    val daftarResep by ResepRepository.daftar.collectAsState()
+    val daftarVm = viewModel { DaftarResepViewModel() } // TODO: TAMBAHAN REST API
+    val daftarState by daftarVm.uiState.collectAsState() // TODO: TAMBAHAN REST API
+    val daftarResep = (daftarState as? DaftarUiState.Berhasil)?.data ?: emptyList() // TODO: TAMBAHAN REST API
 
     val entry by nav.currentBackStackEntryAsState()
     val tujuan = entry?.destination
@@ -67,7 +71,9 @@ fun App() {
                 LayarUtama(
                     semua = daftarResep,
                     bukaDetail = { id -> nav.navigate(RuteDetail(id)) },
-                    onTambahClick = { nav.navigate(RuteForm) }
+                    onTambahClick = { nav.navigate(RuteForm) },
+                    daftarState = daftarState, // TODO: TAMBAHAN REST API
+                    cobaLagi = daftarVm::muatUlang // TODO: TAMBAHAN REST API
                 )
             }
             composable<RuteDetail> { backStackEntry ->

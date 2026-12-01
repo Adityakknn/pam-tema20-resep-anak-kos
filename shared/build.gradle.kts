@@ -56,6 +56,10 @@ kotlin {
             implementation(libs.androidx.lifecycle.runtimeCompose)
             implementation(libs.navigation.compose)
             implementation(compose.materialIconsExtended)
+            implementation(libs.ktor.client.core) // TODO: TAMBAHAN REST API
+            implementation(libs.ktor.client.cio) // TODO: TAMBAHAN REST API
+            implementation(libs.ktor.client.content.negotiation) // TODO: TAMBAHAN REST API
+            implementation(libs.ktor.serialization.kotlinx.json) // TODO: TAMBAHAN REST API
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

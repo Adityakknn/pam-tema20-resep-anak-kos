@@ -17,6 +17,10 @@ object ResepRepository {
         _daftar.update { it + resep }
     }
 
+    fun gantiSemua(resep: List<Resep>) { // TODO: TAMBAHAN REST API
+        _daftar.value = resep
+    }
+
     fun idBerikutnya(): Int = (_daftar.value.maxOfOrNull { it.id } ?: 0) + 1
     
     fun pantau(id: Int): Flow<Resep?> =
