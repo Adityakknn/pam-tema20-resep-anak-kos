@@ -87,11 +87,11 @@ Tampilan setelah pengguna menyelesaikan proses pengisian data resep.
 
 ### Tampilan Home.
 
-![Kondisi Home](<img width="720" height="1576" alt="WhatsApp Image 2026-12-01 at 20 22 05" src="https://github.com/user-attachments/assets/14b1733c-beb0-4d28-b231-0c834cb62452" />)
+![Kondisi Home](<img width="720" height="1576" alt="WhatsApp Image 2026-12-01 at 20 22 05" src="https://github.com/user-attachments/assets/3d68f350-d166-4ecd-bd8c-9e9895793a2a" />)
 
 ### Tampilan Tambah Resep.
 
-![Kondisi Tambah Resep](<img width="720" height="1576" alt="WhatsApp Image 2026-12-01 at 20 21 24" src="https://github.com/user-attachments/assets/36c699c5-2e8b-4ebd-b96a-879aeb664ba5" />)
+![Kondisi Tambah Resep](<img width="720" height="1576" alt="WhatsApp Image 2026-12-01 at 20 21 24" src="https://github.com/user-attachments/assets/f6a305c8-4d74-48cf-b24a-d23dcd84dd17" />)
 
 ### Tampilan Detail Resep.
 
