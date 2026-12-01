@@ -23,11 +23,13 @@ import com.example.pam_tema20_resep_anak_kos.nav.RuteBeranda
 import com.example.pam_tema20_resep_anak_kos.nav.RuteDetail
 import com.example.pam_tema20_resep_anak_kos.nav.RuteForm
 import com.example.pam_tema20_resep_anak_kos.nav.RuteProfil
+import com.example.pam_tema20_resep_anak_kos.nav.RuteRiwayat // TODO: TAMBAHAN RUTE BARU
 import com.example.pam_tema20_resep_anak_kos.nav.pindahTab
 import com.example.pam_tema20_resep_anak_kos.ui.DetailViewModel
 import com.example.pam_tema20_resep_anak_kos.ui.FormResepScreen
 import com.example.pam_tema20_resep_anak_kos.ui.LayarDetail
 import com.example.pam_tema20_resep_anak_kos.ui.LayarProfil
+import com.example.pam_tema20_resep_anak_kos.ui.LayarRiwayat // TODO: TAMBAHAN RUTE BARU
 import com.example.pam_tema20_resep_anak_kos.ui.LayarUtama
 
 @Composable
@@ -86,6 +88,7 @@ fun App() {
             }
 
             composable<RuteProfil> { LayarProfil() }
+            composable<RuteRiwayat> { LayarRiwayat() } // TODO: TAMBAHAN RUTE BARU
 
         }
     }
