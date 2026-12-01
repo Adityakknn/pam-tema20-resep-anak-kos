@@ -11,6 +11,7 @@ import androidx.compose.material3.CircularProgressIndicator // TODO: TAMBAHAN RE
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -27,7 +28,7 @@ fun LayarUtama(
     semua: List<Resep> = emptyList(),
     bukaDetail: (Int) -> Unit = {},
     onTambahClick: () -> Unit = {},
-    daftarState: DaftarUiState? = null, // TODO: TAMBAHAN REST API
+    pesanOffline: String? = null,
     cobaLagi: () -> Unit = {} // TODO: TAMBAHAN REST API
 ) {
     val tercepat = semua.sortedBy { it.durasiMenit }
@@ -55,27 +56,20 @@ fun LayarUtama(
                 modifier = Modifier.padding(horizontal = 16.dp)
             )
 
-            when (val state = daftarState) { // TODO: TAMBAHAN REST API
-                DaftarUiState.Memuat -> Box(Modifier.weight(1f).fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-                is DaftarUiState.Gagal -> Column( // TODO: TAMBAHAN REST API
-                    modifier = Modifier.weight(1f).fillMaxSize().padding(16.dp),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally
+            if (pesanOffline != null) {
+                androidx.compose.foundation.layout.Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(state.pesan)
-                    Button(onClick = cobaLagi) { Text("Coba Lagi") }
+                    Text(pesanOffline, modifier = Modifier.weight(1f), color = Color.Gray)
+                    TextButton(onClick = cobaLagi) { Text("Coba lagi") }
                 }
-                is DaftarUiState.Berhasil -> DaftarResep(
-                    semua = state.data.sortedBy { it.durasiMenit },
-                    onPilih = { resep -> bukaDetail(resep.id) },
-                    modifier = Modifier.weight(1f)
-                )
-                null -> DaftarResep(
-                    semua = tercepat,
-                    onPilih = { resep -> bukaDetail(resep.id) },
-                    modifier = Modifier.weight(1f)
-                )
             }
+            DaftarResep(
+                semua = tercepat,
+                onPilih = { resep -> bukaDetail(resep.id) },
+                modifier = Modifier.weight(1f)
+            )
         }
     }
 }
