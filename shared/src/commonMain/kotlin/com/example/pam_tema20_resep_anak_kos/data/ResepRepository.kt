@@ -18,6 +18,8 @@ object ResepRepository {
 
     fun gantiSemua(resep: List<Resep>) {
         _daftar.value = resep
+    }
+
     fun perbarui(resep: Resep) {
         _daftar.update { daftar -> daftar.map { if (it.id == resep.id) resep else it } }
     }

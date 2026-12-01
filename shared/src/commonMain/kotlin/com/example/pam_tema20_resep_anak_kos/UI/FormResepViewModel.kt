@@ -14,9 +14,8 @@ import kotlinx.coroutines.flow.update
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 
-class FormResepViewModel : ViewModel() {
-    private val sumberJaringan = SumberResepJaringan()
 class FormResepViewModel(private val idResep: Int? = null) : ViewModel() {
+    private val sumberJaringan = SumberResepJaringan()
 
     private val _uiState = MutableStateFlow(FormResepUiState())
     val uiState: StateFlow<FormResepUiState> = _uiState.asStateFlow()
@@ -59,14 +58,10 @@ class FormResepViewModel(private val idResep: Int? = null) : ViewModel() {
             daftarBahan = parseBahan(s.bahanTeks),
             daftarAlat = parseAlat(s.alatTeks)
     )
-<<<<<<< Updated upstream
     viewModelScope.launch { // TODO: TAMBAHAN REST API
         runCatching { sumberJaringan.kirim(resepBaru) }
     }
-    ResepRepository.tambah(resepBaru)
-=======
     if (dataLama == null) ResepRepository.tambah(resepBaru) else ResepRepository.perbarui(resepBaru)
->>>>>>> Stashed changes
     _uiState.value = FormResepUiState()
     onSelesai(idBaru)                                 
 }
