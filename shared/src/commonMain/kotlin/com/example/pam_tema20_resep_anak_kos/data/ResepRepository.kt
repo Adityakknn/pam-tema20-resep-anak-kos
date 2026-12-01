@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 object ResepRepository {
-    // dataContoh dipakai sebagai data awal
     private val _daftar = MutableStateFlow<List<Resep>>(dataContoh)
     val daftar: StateFlow<List<Resep>> = _daftar.asStateFlow()
 
@@ -17,8 +16,10 @@ object ResepRepository {
         _daftar.update { it + resep }
     }
 
-    fun gantiSemua(resep: List<Resep>) { // TODO: TAMBAHAN REST API
+    fun gantiSemua(resep: List<Resep>) {
         _daftar.value = resep
+    fun perbarui(resep: Resep) {
+        _daftar.update { daftar -> daftar.map { if (it.id == resep.id) resep else it } }
     }
 
     fun idBerikutnya(): Int = (_daftar.value.maxOfOrNull { it.id } ?: 0) + 1

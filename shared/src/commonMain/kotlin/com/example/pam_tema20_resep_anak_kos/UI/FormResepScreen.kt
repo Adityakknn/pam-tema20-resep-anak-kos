@@ -20,9 +20,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
 fun FormResepScreen(
+    idResep: Int? = null,
     onKembali: () -> Unit = {},
     onSimpan: (Int) -> Unit = {},                      
-    vm: FormResepViewModel = viewModel { FormResepViewModel() }
+    vm: FormResepViewModel = viewModel(key = "form-resep-${idResep ?: "baru"}") { FormResepViewModel(idResep) }
 ) {
     val state by vm.uiState.collectAsState()
 
@@ -31,7 +32,7 @@ fun FormResepScreen(
             .padding(16.dp)
             .verticalScroll(rememberScrollState())
     ) {
-        Text("Tambah Resep Anak Kos", style = MaterialTheme.typography.titleLarge)
+        Text(if (idResep == null) "Tambah Resep Anak Kos" else "Ubah Resep Anak Kos", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(12.dp))
 
         KolomTeks(
@@ -95,7 +96,7 @@ fun FormResepScreen(
             enabled = state.bisaSimpan,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text(if (state.sedangMengirim) "Menyimpan..." else "Simpan Resep")
+            Text(if (state.sedangMengirim) "Menyimpan..." else if (idResep == null) "Simpan Resep" else "Simpan Perubahan")
         }
 
         state.pesan?.let { pesan ->

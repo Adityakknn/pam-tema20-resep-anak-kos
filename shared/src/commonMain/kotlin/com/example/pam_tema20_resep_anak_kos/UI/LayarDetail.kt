@@ -19,7 +19,8 @@ import com.example.pam_tema20_resep_anak_kos.model.Resep
 @Composable
 fun LayarDetail(
     resep: Resep?,
-    kembali: () -> Unit
+    kembali: () -> Unit,
+    ubah: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -36,6 +37,7 @@ fun LayarDetail(
         }
 
         Text(resep.nama, style = MaterialTheme.typography.headlineSmall)
+        OutlinedButton(onClick = ubah) { Text("Ubah Resep") }
         Spacer(Modifier.height(4.dp))
         Text(resep.deskripsi)
         Spacer(Modifier.height(8.dp))
