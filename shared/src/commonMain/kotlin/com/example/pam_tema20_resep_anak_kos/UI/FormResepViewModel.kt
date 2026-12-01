@@ -3,6 +3,7 @@ package com.example.pam_tema20_resep_anak_kos.ui
 import androidx.lifecycle.ViewModel
 import com.example.pam_tema20_resep_anak_kos.data.ResepRepository
 import com.example.pam_tema20_resep_anak_kos.data.SumberResepJaringan
+import com.example.pam_tema20_resep_anak_kos.data.FormDraf
 import com.example.pam_tema20_resep_anak_kos.model.Alat
 import com.example.pam_tema20_resep_anak_kos.model.Bahan
 import com.example.pam_tema20_resep_anak_kos.model.Resep
@@ -13,15 +14,21 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.Job
 
 class FormResepViewModel(private val idResep: Int? = null) : ViewModel() {
     private val sumberJaringan = SumberResepJaringan()
+    private var penyimpananDrafAktif = idResep == null
+    private var jobSimpanDraf: Job? = null
 
     private val _uiState = MutableStateFlow(FormResepUiState())
     val uiState: StateFlow<FormResepUiState> = _uiState.asStateFlow()
 
     init {
-        val resep = idResep?.let { id -> ResepRepository.daftar.value.find { it.id == id } }
+        val resep = idResep?.let(ResepRepository::cari)
         if (resep != null) {
             _uiState.value = FormResepUiState(
                 nama = resep.nama,
@@ -31,6 +38,29 @@ class FormResepViewModel(private val idResep: Int? = null) : ViewModel() {
                 bahanTeks = resep.daftarBahan.joinToString("\n") { "${it.nama}, ${it.jumlah}, ${it.satuan}, ${it.hargaEstimasi}" },
                 alatTeks = resep.daftarAlat.joinToString("\n") { "${it.namaAlat}, ${if (it.wajibAda) "wajib" else "belum"}" }
             )
+        } else if (idResep == null) {
+            ResepRepository.ambilDraf()?.let { draf ->
+                _uiState.value = FormResepUiState(
+                    nama = draf.nama,
+                    deskripsi = draf.deskripsi,
+                    durasiMenit = draf.durasiMenit,
+                    porsi = draf.porsi,
+                    bahanTeks = draf.bahanTeks,
+                    alatTeks = draf.alatTeks
+                )
+            }
+        }
+
+        if (idResep == null) {
+            jobSimpanDraf = viewModelScope.launch {
+                _uiState.drop(1).debounce(500).collect { state ->
+                    if (penyimpananDrafAktif) {
+                        ResepRepository.simpanDraf(
+                            FormDraf(state.nama, state.deskripsi, state.durasiMenit, state.porsi, state.bahanTeks, state.alatTeks)
+                        )
+                    }
+                }
+            }
         }
     }
 
@@ -45,7 +75,7 @@ class FormResepViewModel(private val idResep: Int? = null) : ViewModel() {
     val s = _uiState.value
     if (!s.bisaSimpan) return
 
-    val dataLama = idResep?.let { id -> ResepRepository.daftar.value.find { it.id == id } }
+    val dataLama = idResep?.let(ResepRepository::cari)
     val idBaru = dataLama?.id ?: ResepRepository.idBerikutnya()
     val resepBaru = Resep(
             id = idBaru,
@@ -59,11 +89,18 @@ class FormResepViewModel(private val idResep: Int? = null) : ViewModel() {
             daftarAlat = parseAlat(s.alatTeks)
     )
     viewModelScope.launch { // TODO: TAMBAHAN REST API
+        if (dataLama == null) ResepRepository.tambah(resepBaru) else ResepRepository.perbarui(resepBaru)
+        if (idResep == null) {
+            penyimpananDrafAktif = false
+            jobSimpanDraf?.cancel()
+            ResepRepository.hapusDraf()
+        }
+        _uiState.value = FormResepUiState()
+        onSelesai(idBaru)
+    }
+    viewModelScope.launch {
         runCatching { sumberJaringan.kirim(resepBaru) }
     }
-    if (dataLama == null) ResepRepository.tambah(resepBaru) else ResepRepository.perbarui(resepBaru)
-    _uiState.value = FormResepUiState()
-    onSelesai(idBaru)                                 
 }
 
     private fun parseBahan(teks: String): List<Bahan> =

@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.kotlinSerialization)
+    alias(libs.plugins.sqldelight)
 }
 
 kotlin {
@@ -44,6 +45,7 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.compose.uiTooling)
+            implementation(libs.sqldelight.android.driver)
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)
@@ -60,9 +62,21 @@ kotlin {
             implementation(libs.ktor.client.cio) // TODO: TAMBAHAN REST API
             implementation(libs.ktor.client.content.negotiation) // TODO: TAMBAHAN REST API
             implementation(libs.ktor.serialization.kotlinx.json) // TODO: TAMBAHAN REST API
+            implementation(libs.sqldelight.coroutines.extensions)
+        }
+        iosMain.dependencies {
+            implementation(libs.sqldelight.native.driver)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+        }
+    }
+}
+
+sqldelight {
+    databases {
+        create("ResepDb") {
+            packageName.set("com.example.pam_tema20_resep_anak_kos.db")
         }
     }
 }

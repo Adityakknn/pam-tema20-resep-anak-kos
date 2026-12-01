@@ -107,3 +107,18 @@ Mengembangkan aplikasi resep makanan yang terstruktur dan mudah digunakan dengan
 - **Mata Kuliah:** Pengembangan Aplikasi Mobile (PAM)
 - **Program Studi:** Teknik Informatika
 - **Institusi:** Institut Teknologi Sumatera (ITERA)
+
+## Checkpoint Minggu 7: Offline-first
+
+Layar daftar membaca data melalui `Flow` dari SQLDelight. Jaringan hanya digunakan untuk menyegarkan isi database setelah permintaan berhasil, sehingga data tersimpan terakhir tetap tampil saat offline. Isian form tambah resep disimpan otomatis sebagai draf dan dipulihkan saat form dibuka kembali.
+
+File SQLDelight:
+
+- `shared/src/commonMain/sqldelight/com/example/pam_tema20_resep_anak_kos/db/ResepEntity.sq`
+- `shared/src/commonMain/sqldelight/com/example/pam_tema20_resep_anak_kos/db/Draf.sq`
+
+Driver dibuat melalui `DriverFactory` expect/actual di `shared/src/commonMain`, `shared/src/androidMain`, dan `shared/src/iosMain`.
+
+Tangkapan layar daftar resep saat mode pesawat (isi setelah pengujian manual):
+
+![Daftar resep saat mode pesawat](docs/screenshots/offline-daftar.png)
