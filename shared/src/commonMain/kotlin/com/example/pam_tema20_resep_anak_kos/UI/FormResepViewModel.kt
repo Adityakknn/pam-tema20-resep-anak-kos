@@ -2,6 +2,7 @@ package com.example.pam_tema20_resep_anak_kos.ui
 
 import androidx.lifecycle.ViewModel
 import com.example.pam_tema20_resep_anak_kos.data.ResepRepository
+import com.example.pam_tema20_resep_anak_kos.data.SumberResepJaringan // TODO: TAMBAHAN REST API
 import com.example.pam_tema20_resep_anak_kos.model.Alat
 import com.example.pam_tema20_resep_anak_kos.model.Bahan
 import com.example.pam_tema20_resep_anak_kos.model.Resep
@@ -10,8 +11,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import androidx.lifecycle.viewModelScope // TODO: TAMBAHAN REST API
+import kotlinx.coroutines.launch // TODO: TAMBAHAN REST API
 
 class FormResepViewModel : ViewModel() {
+    private val sumberJaringan = SumberResepJaringan() // TODO: TAMBAHAN REST API
 
     private val _uiState = MutableStateFlow(FormResepUiState())
     val uiState: StateFlow<FormResepUiState> = _uiState.asStateFlow()
@@ -39,6 +43,9 @@ class FormResepViewModel : ViewModel() {
             daftarBahan = parseBahan(s.bahanTeks),
             daftarAlat = parseAlat(s.alatTeks)
     )
+    viewModelScope.launch { // TODO: TAMBAHAN REST API
+        runCatching { sumberJaringan.kirim(resepBaru) }
+    }
     ResepRepository.tambah(resepBaru)
     _uiState.value = FormResepUiState()
     onSelesai(idBaru)                                 
