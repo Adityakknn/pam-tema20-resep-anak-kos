@@ -34,7 +34,7 @@ import com.example.pam_tema20_resep_anak_kos.ui.LayarUtama
 import com.example.pam_tema20_resep_anak_kos.ui.DaftarResepViewModel // TODO: TAMBAHAN REST API
 
 @Composable
-fun App() {
+fun App(geminiApiKey: String = "") {
     val nav = rememberNavController()
     val daftarVm = viewModel { DaftarResepViewModel() } // TODO: TAMBAHAN REST API
     val daftarResep by daftarVm.resep.collectAsState()
@@ -83,6 +83,7 @@ fun App() {
             }
             composable<RuteForm> {
                 FormResepScreen(
+                    geminiApiKey = geminiApiKey,
                     onKembali = { nav.popBackStack() },
                     onSimpan = { idBaru -> nav.navigate(RuteDetail(idBaru)) {
                         popUpTo<RuteBeranda>()

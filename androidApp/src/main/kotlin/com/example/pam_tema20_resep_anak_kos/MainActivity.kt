@@ -16,7 +16,7 @@ class MainActivity : ComponentActivity() {
         AndroidDatabaseContext.initialize(applicationContext)
 
         setContent {
-            App()
+            App(BuildConfig.GEMINI_API_KEY)
         }
     }
 }
