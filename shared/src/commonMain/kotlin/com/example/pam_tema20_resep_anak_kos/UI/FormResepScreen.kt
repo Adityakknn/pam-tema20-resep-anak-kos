@@ -10,12 +10,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.pam_tema20_resep_anak_kos.rememberPemilihFoto
+import com.example.pam_tema20_resep_anak_kos.bukaPengaturanAplikasi
+import com.example.pam_tema20_resep_anak_kos.PreviewFotoResep
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
@@ -26,6 +30,7 @@ fun FormResepScreen(
     vm: FormResepViewModel = viewModel(key = "form-resep-${idResep ?: "baru"}") { FormResepViewModel(idResep) }
 ) {
     val state by vm.uiState.collectAsState()
+    val ambilFoto = rememberPemilihFoto(vm::ubahFoto, vm::fotoDitolak)
 
     Column(
         modifier = Modifier
@@ -90,6 +95,21 @@ fun FormResepScreen(
             style = MaterialTheme.typography.bodySmall
         )
         Spacer(Modifier.height(16.dp))
+
+        OutlinedButton(onClick = ambilFoto, modifier = Modifier.fillMaxWidth()) {
+            Text("Ambil Foto Resep")
+        }
+        state.fotoBytes?.let { bytes ->
+            PreviewFotoResep(bytes, Modifier.fillMaxWidth().height(200.dp))
+            TextButton(onClick = { vm.ubahFoto(null) }) { Text("Hapus foto") }
+        }
+        state.pesanIzinFoto?.let { pesan ->
+            Text(pesan, color = MaterialTheme.colorScheme.error)
+            if (state.izinDitolakPermanen) {
+                TextButton(onClick = ::bukaPengaturanAplikasi) { Text("Buka Pengaturan") }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
 
         Button(
             onClick = { vm.simpanResep(onSelesai = onSimpan) },

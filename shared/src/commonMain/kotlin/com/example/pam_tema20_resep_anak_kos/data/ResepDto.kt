@@ -35,6 +35,24 @@ data class ResepDto(
 @Serializable
 data class ResepListDto(val recipes: List<ResepDto> = emptyList())
 
+private const val BASE64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+
+private fun ByteArray.toBase64(): String = buildString(((size + 2) / 3) * 4) {
+    var index = 0
+    while (index < size) {
+        val a = this@toBase64[index].toInt() and 0xff
+        val hasB = index + 1 < size
+        val hasC = index + 2 < size
+        val b = if (hasB) this@toBase64[index + 1].toInt() and 0xff else 0
+        val c = if (hasC) this@toBase64[index + 2].toInt() and 0xff else 0
+        append(BASE64[a shr 2])
+        append(BASE64[((a and 3) shl 4) or (b shr 4)])
+        append(if (hasB) BASE64[((b and 15) shl 2) or (c shr 6)] else '=')
+        append(if (hasC) BASE64[c and 63] else '=')
+        index += 3
+    }
+}
+
 fun Resep.toDto(): ResepDto = ResepDto(
     id = id,
     name = nama,
@@ -42,5 +60,5 @@ fun Resep.toDto(): ResepDto = ResepDto(
     instructions = listOf(deskripsi),
     prepTimeMinutes = durasiMenit,
     servings = porsi,
-    image = fotoUrl
+    image = fotoBytes?.let { "data:image/jpeg;base64,${it.toBase64()}" } ?: fotoUrl
 )

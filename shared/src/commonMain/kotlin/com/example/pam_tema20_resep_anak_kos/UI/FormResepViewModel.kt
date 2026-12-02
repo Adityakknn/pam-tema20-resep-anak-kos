@@ -36,7 +36,8 @@ class FormResepViewModel(private val idResep: Int? = null) : ViewModel() {
                 durasiMenit = resep.durasiMenit.toString(),
                 porsi = resep.porsi.toString(),
                 bahanTeks = resep.daftarBahan.joinToString("\n") { "${it.nama}, ${it.jumlah}, ${it.satuan}, ${it.hargaEstimasi}" },
-                alatTeks = resep.daftarAlat.joinToString("\n") { "${it.namaAlat}, ${if (it.wajibAda) "wajib" else "belum"}" }
+                alatTeks = resep.daftarAlat.joinToString("\n") { "${it.namaAlat}, ${if (it.wajibAda) "wajib" else "belum"}" },
+                fotoBytes = resep.fotoBytes
             )
         } else if (idResep == null) {
             ResepRepository.ambilDraf()?.let { draf ->
@@ -70,6 +71,13 @@ class FormResepViewModel(private val idResep: Int? = null) : ViewModel() {
     fun ubahPorsi(v: String) = _uiState.update { it.copy(porsi = v.filter(Char::isDigit)) }
     fun ubahBahan(v: String) = _uiState.update { it.copy(bahanTeks = v) }
     fun ubahAlat(v: String) = _uiState.update { it.copy(alatTeks = v) }
+    fun ubahFoto(bytes: ByteArray?) = _uiState.update { it.copy(fotoBytes = bytes, pesanIzinFoto = null) }
+    fun fotoDitolak(permanen: Boolean) = _uiState.update {
+        it.copy(
+            pesanIzinFoto = "Kamera tidak tersedia atau izinnya ditolak. Resep tetap dapat disimpan tanpa foto.",
+            izinDitolakPermanen = permanen
+        )
+    }
 
     fun simpanResep(onSelesai: (Int) -> Unit = {}) {      
     val s = _uiState.value
@@ -86,7 +94,8 @@ class FormResepViewModel(private val idResep: Int? = null) : ViewModel() {
             fotoUrl = dataLama?.fotoUrl,
             status = dataLama?.status ?: StatusResep.BelumDicoba,
             daftarBahan = parseBahan(s.bahanTeks),
-            daftarAlat = parseAlat(s.alatTeks)
+            daftarAlat = parseAlat(s.alatTeks),
+            fotoBytes = s.fotoBytes
     )
     viewModelScope.launch { // TODO: TAMBAHAN REST API
         if (dataLama == null) ResepRepository.tambah(resepBaru) else ResepRepository.perbarui(resepBaru)

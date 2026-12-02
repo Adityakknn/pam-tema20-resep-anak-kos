@@ -10,5 +10,6 @@ data class Resep(
     val fotoUrl: String?,
     val status: StatusResep,
     val daftarBahan: List<Bahan>,
-    val daftarAlat: List<Alat>
+    val daftarAlat: List<Alat>,
+    val fotoBytes: ByteArray? = null
 )
