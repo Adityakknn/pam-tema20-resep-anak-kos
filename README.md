@@ -125,9 +125,13 @@ Tangkapan layar daftar resep saat mode pesawat (isi setelah pengujian manual):
 
 ## Checkpoint Minggu 8: 
 
+### Perizinan Akses Camera
+<img width="385" height="796" alt="WhatsApp Image 2026-12-02 at 20 33 40" src="https://github.com/user-attachments/assets/8ced477d-90f1-447f-9902-6e4a22d85807" />
 
 ## Checkpoint Minggu 9: 
 
+### Penggunaan AI dalam sistem rekomendasi Resep
+<img width="336" height="717" alt="WhatsApp Image 2026-12-02 at 21 04 05" src="https://github.com/user-attachments/assets/bfa9a491-d86f-4e70-ba79-3f5766a28a93" />
 
 ## Checkpoint Minggu 10: Pengujian & Dependency Injection (Koin)
 
