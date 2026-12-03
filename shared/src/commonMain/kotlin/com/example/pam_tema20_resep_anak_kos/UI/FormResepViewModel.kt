@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import com.example.pam_tema20_resep_anak_kos.data.ResepRepository
 import com.example.pam_tema20_resep_anak_kos.data.SumberResepJaringan
 import com.example.pam_tema20_resep_anak_kos.data.FormDraf
+import com.example.pam_tema20_resep_anak_kos.data.FormResepStore // TODO: TAMBAHAN KOIN & TEST
 import com.example.pam_tema20_resep_anak_kos.model.Alat
 import com.example.pam_tema20_resep_anak_kos.model.Bahan
 import com.example.pam_tema20_resep_anak_kos.model.Resep
@@ -19,7 +20,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.Job
 
-class FormResepViewModel(private val idResep: Int? = null) : ViewModel() {
+class FormResepViewModel(private val idResep: Int? = null, private val penyimpanan: FormResepStore = ResepRepository) : ViewModel() { // TODO: TAMBAHAN KOIN & TEST
     private val sumberJaringan = SumberResepJaringan()
     private var penyimpananDrafAktif = idResep == null
     private var jobSimpanDraf: Job? = null
@@ -28,7 +29,7 @@ class FormResepViewModel(private val idResep: Int? = null) : ViewModel() {
     val uiState: StateFlow<FormResepUiState> = _uiState.asStateFlow()
 
     init {
-        val resep = idResep?.let(ResepRepository::cari)
+        val resep = idResep?.let(penyimpanan::cari)
         if (resep != null) {
             _uiState.value = FormResepUiState(
                 nama = resep.nama,
@@ -39,7 +40,7 @@ class FormResepViewModel(private val idResep: Int? = null) : ViewModel() {
                 alatTeks = resep.daftarAlat.joinToString("\n") { "${it.namaAlat}, ${if (it.wajibAda) "wajib" else "belum"}" }
             )
         } else if (idResep == null) {
-            ResepRepository.ambilDraf()?.let { draf ->
+            penyimpanan.ambilDraf()?.let { draf ->
                 _uiState.value = FormResepUiState(
                     nama = draf.nama,
                     deskripsi = draf.deskripsi,
@@ -55,7 +56,7 @@ class FormResepViewModel(private val idResep: Int? = null) : ViewModel() {
             jobSimpanDraf = viewModelScope.launch {
                 _uiState.drop(1).debounce(500).collect { state ->
                     if (penyimpananDrafAktif) {
-                        ResepRepository.simpanDraf(
+                        penyimpanan.simpanDraf(
                             FormDraf(state.nama, state.deskripsi, state.durasiMenit, state.porsi, state.bahanTeks, state.alatTeks)
                         )
                     }
@@ -75,8 +76,8 @@ class FormResepViewModel(private val idResep: Int? = null) : ViewModel() {
     val s = _uiState.value
     if (!s.bisaSimpan) return
 
-    val dataLama = idResep?.let(ResepRepository::cari)
-    val idBaru = dataLama?.id ?: ResepRepository.idBerikutnya()
+    val dataLama = idResep?.let(penyimpanan::cari)
+    val idBaru = dataLama?.id ?: penyimpanan.idBerikutnya()
     val resepBaru = Resep(
             id = idBaru,
             nama = s.nama.trim(),
@@ -89,11 +90,11 @@ class FormResepViewModel(private val idResep: Int? = null) : ViewModel() {
             daftarAlat = parseAlat(s.alatTeks)
     )
     viewModelScope.launch { // TODO: TAMBAHAN REST API
-        if (dataLama == null) ResepRepository.tambah(resepBaru) else ResepRepository.perbarui(resepBaru)
+        if (dataLama == null) penyimpanan.tambah(resepBaru) else penyimpanan.perbarui(resepBaru)
         if (idResep == null) {
             penyimpananDrafAktif = false
             jobSimpanDraf?.cancel()
-            ResepRepository.hapusDraf()
+            penyimpanan.hapusDraf()
         }
         _uiState.value = FormResepUiState()
         onSelesai(idBaru)

@@ -57,18 +57,23 @@ kotlin {
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
             implementation(libs.navigation.compose)
-            implementation(compose.materialIconsExtended)
+            implementation(libs.compose.material.icons.extended)
             implementation(libs.ktor.client.core) // TODO: TAMBAHAN REST API
             implementation(libs.ktor.client.cio) // TODO: TAMBAHAN REST API
             implementation(libs.ktor.client.content.negotiation) // TODO: TAMBAHAN REST API
             implementation(libs.ktor.serialization.kotlinx.json) // TODO: TAMBAHAN REST API
             implementation(libs.sqldelight.coroutines.extensions)
+            implementation(libs.koin.core) // TODO: TAMBAHAN KOIN & TEST
+            implementation(libs.koin.compose.viewmodel) // TODO: TAMBAHAN KOIN & TEST
         }
         iosMain.dependencies {
             implementation(libs.sqldelight.native.driver)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+            implementation(libs.koin.test) // TODO: TAMBAHAN KOIN & TEST
+            implementation(libs.kotlinx.coroutines.test) // TODO: TAMBAHAN KOIN & TEST
+            implementation(libs.compose.ui.test) // TODO: TAMBAHAN KOIN & TEST
         }
     }
 }

@@ -16,14 +16,17 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 @Composable
 fun FormResepScreen(
     idResep: Int? = null,
     onKembali: () -> Unit = {},
-    onSimpan: (Int) -> Unit = {},                      
-    vm: FormResepViewModel = viewModel(key = "form-resep-${idResep ?: "baru"}") { FormResepViewModel(idResep) }
+    onSimpan: (Int) -> Unit = {},
+    vm: FormResepViewModel = koinViewModel(key = "form-resep-${idResep ?: "baru"}") {
+        parametersOf(idResep)
+    }
 ) {
     val state by vm.uiState.collectAsState()
 
@@ -32,7 +35,10 @@ fun FormResepScreen(
             .padding(16.dp)
             .verticalScroll(rememberScrollState())
     ) {
-        Text(if (idResep == null) "Tambah Resep Anak Kos" else "Ubah Resep Anak Kos", style = MaterialTheme.typography.titleLarge)
+        Text(
+            if (idResep == null) "Tambah Resep Anak Kos" else "Ubah Resep Anak Kos",
+            style = MaterialTheme.typography.titleLarge
+        )
         Spacer(Modifier.height(12.dp))
 
         KolomTeks(
@@ -86,7 +92,7 @@ fun FormResepScreen(
             modifier = Modifier.fillMaxWidth()
         )
         Text(
-            "Contoh: Wajan  atau  Spatula, belum",
+            "Contoh: Wajan atau Spatula, belum",
             style = MaterialTheme.typography.bodySmall
         )
         Spacer(Modifier.height(16.dp))
@@ -96,7 +102,11 @@ fun FormResepScreen(
             enabled = state.bisaSimpan,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text(if (state.sedangMengirim) "Menyimpan..." else if (idResep == null) "Simpan Resep" else "Simpan Perubahan")
+            Text(
+                if (state.sedangMengirim) "Menyimpan..."
+                else if (idResep == null) "Simpan Resep"
+                else "Simpan Perubahan"
+            )
         }
 
         state.pesan?.let { pesan ->

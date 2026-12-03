@@ -16,7 +16,17 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 
-object ResepRepository {
+interface FormResepStore {
+    fun cari(id: Int): Resep?
+    fun idBerikutnya(): Int
+    fun ambilDraf(): FormDraf?
+    fun simpanDraf(draf: FormDraf)
+    fun hapusDraf()
+    suspend fun tambah(resep: Resep)
+    suspend fun perbarui(resep: Resep)
+}
+
+object ResepRepository : FormResepStore {
     private val db get() = DatabaseProvider.database
     private val resepQueries get() = db.resepEntityQueries
     private val drafQueries get() = db.drafQueries
@@ -32,7 +42,7 @@ object ResepRepository {
         .mapToList(Dispatchers.Default)
         .map { rows -> rows.firstOrNull { it.id.toInt() == id }?.toDomain() }
 
-    fun cari(id: Int): Resep? = resepQueries.byId(id.toLong()).executeAsOneOrNull()?.toDomain()
+    override fun cari(id: Int): Resep? = resepQueries.byId(id.toLong()).executeAsOneOrNull()?.toDomain()
 
     suspend fun inisialisasi() {
         if (resepQueries.jumlah().executeAsOne() == 0L) {
@@ -51,22 +61,22 @@ object ResepRepository {
         }
     }
 
-    suspend fun tambah(resep: Resep) {
+    override suspend fun tambah(resep: Resep) {
         simpanLokal(resep)
     }
 
-    suspend fun perbarui(resep: Resep) {
+    override suspend fun perbarui(resep: Resep) {
         simpanLokal(resep)
     }
 
-    fun idBerikutnya(): Int = (resepQueries.semua().executeAsList().maxOfOrNull { it.id } ?: 0L)
+    override fun idBerikutnya(): Int = (resepQueries.semua().executeAsList().maxOfOrNull { it.id } ?: 0L)
         .toInt() + 1
 
-    fun ambilDraf(): FormDraf? = drafQueries.ambilDraf().executeAsOneOrNull()?.let {
+    override fun ambilDraf(): FormDraf? = drafQueries.ambilDraf().executeAsOneOrNull()?.let {
         FormDraf(it.nama, it.deskripsi, it.durasiMenit, it.porsi, it.bahanTeks, it.alatTeks)
     }
 
-    fun simpanDraf(draf: FormDraf) {
+    override fun simpanDraf(draf: FormDraf) {
         drafQueries.simpanDraf(
             draf.nama,
             draf.deskripsi,
@@ -77,7 +87,7 @@ object ResepRepository {
         )
     }
 
-    fun hapusDraf() {
+    override fun hapusDraf() {
         drafQueries.hapusDraf()
     }
 

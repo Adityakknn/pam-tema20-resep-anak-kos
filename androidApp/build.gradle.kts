@@ -12,6 +12,7 @@ kotlin {
 }
 dependencies {
     implementation(project(":shared"))
+    implementation(libs.koin.android) // TODO: TAMBAHAN KOIN & TEST
 
     implementation(libs.androidx.activity.compose)
 
