@@ -1,5 +1,14 @@
 *.iml
+.kotlin
+.gradle
+/.gradle-user/
+**/.gradle-user/
+**/.kotlin/
+**/build/
 xcuserdata
+!src/**/build/
+local.properties
+.idea
 .DS_Store
 captures
 .externalNativeBuild
@@ -11,11 +20,3 @@ captures
 !*.xcworkspace/contents.xcworkspacedata
 **/xcshareddata/WorkspaceSettings.xcsettings
 node_modules/
-.gradle/
-.gradle-user/
-.kotlin/
-build/
-*/build/
-**/build/
-.idea/
-local.properties

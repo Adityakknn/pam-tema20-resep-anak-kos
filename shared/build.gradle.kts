@@ -19,6 +19,9 @@ kotlin {
             isStatic = true
         }
     }
+
+    // TODO: TAMBAHAN KOIN & TEST
+    jvm("desktop")
     
     android {
        namespace = "com.example.pam_tema20_resep_anak_kos.shared"
@@ -43,9 +46,11 @@ kotlin {
     
     sourceSets {
         androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.compose.uiTooling)
             implementation(libs.sqldelight.android.driver)
+            implementation(libs.ktor.client.cio)
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)
@@ -57,23 +62,40 @@ kotlin {
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
             implementation(libs.navigation.compose)
-            implementation(libs.compose.material.icons.extended)
+            implementation(libs.compose.material.icons.extended) // TODO: TAMBAHAN KOIN & TEST
             implementation(libs.ktor.client.core) // TODO: TAMBAHAN REST API
-            implementation(libs.ktor.client.cio) // TODO: TAMBAHAN REST API
             implementation(libs.ktor.client.content.negotiation) // TODO: TAMBAHAN REST API
             implementation(libs.ktor.serialization.kotlinx.json) // TODO: TAMBAHAN REST API
             implementation(libs.sqldelight.coroutines.extensions)
-            implementation(libs.koin.core) // TODO: TAMBAHAN KOIN & TEST
-            implementation(libs.koin.compose.viewmodel) // TODO: TAMBAHAN KOIN & TEST
+            // TODO: TAMBAHAN KOIN & TEST
+            implementation(libs.koin.core)
+            implementation(libs.koin.compose)
+            implementation(libs.koin.compose.viewmodel)
         }
         iosMain.dependencies {
             implementation(libs.sqldelight.native.driver)
+            implementation(libs.ktor.client.darwin)
+        }
+        // TODO: TAMBAHAN KOIN & TEST
+        val desktopMain by getting {
+            dependencies {
+                implementation(compose.desktop.currentOs)
+                implementation(libs.sqldelight.sqlite.driver)
+                implementation(libs.ktor.client.cio) // TODO: TAMBAHAN KOIN & TEST
+            }
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
-            implementation(libs.koin.test) // TODO: TAMBAHAN KOIN & TEST
-            implementation(libs.kotlinx.coroutines.test) // TODO: TAMBAHAN KOIN & TEST
-            implementation(libs.compose.ui.test) // TODO: TAMBAHAN KOIN & TEST
+            // TODO: TAMBAHAN KOIN & TEST
+            implementation(libs.koin.test)
+            implementation(libs.kotlinx.coroutines.test)
+        }
+        // TODO: TAMBAHAN KOIN & TEST
+        val desktopTest by getting {
+            dependencies {
+                implementation(compose.desktop.currentOs)
+                implementation(libs.compose.ui.test)
+            }
         }
     }
 }
@@ -88,4 +110,11 @@ sqldelight {
 
 dependencies {
     androidRuntimeClasspath(libs.compose.uiTooling)
+}
+
+// TODO: TAMBAHAN KOIN & TEST
+tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+    val desktopTestHome = layout.buildDirectory.dir("desktop-test-home").get().asFile
+    desktopTestHome.mkdirs()
+    systemProperty("user.home", desktopTestHome.absolutePath)
 }

@@ -16,35 +16,41 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 
-interface FormResepStore {
+// TODO: TAMBAHAN KOIN & TEST
+interface RepositoryResep {
+    fun pantauSemua(): Flow<List<Resep>>
+    fun pantau(id: Int): Flow<Resep?>
     fun cari(id: Int): Resep?
+    suspend fun inisialisasi()
+    suspend fun segarkan(sumber: SumberDataResep = SumberResepJaringan())
+    suspend fun tambah(resep: Resep)
+    suspend fun perbarui(resep: Resep)
     fun idBerikutnya(): Int
     fun ambilDraf(): FormDraf?
     fun simpanDraf(draf: FormDraf)
     fun hapusDraf()
-    suspend fun tambah(resep: Resep)
-    suspend fun perbarui(resep: Resep)
 }
 
-object ResepRepository : FormResepStore {
+// TODO: TAMBAHAN KOIN & TEST
+object ResepRepository : RepositoryResep {
     private val db get() = DatabaseProvider.database
     private val resepQueries get() = db.resepEntityQueries
     private val drafQueries get() = db.drafQueries
     private val json = Json
 
-    fun pantauSemua(): Flow<List<Resep>> = resepQueries.semua()
+    override fun pantauSemua(): Flow<List<Resep>> = resepQueries.semua()
         .asFlow()
         .mapToList(Dispatchers.Default)
         .map { rows -> rows.map { it.toDomain() } }
 
-    fun pantau(id: Int): Flow<Resep?> = resepQueries.semua()
+    override fun pantau(id: Int): Flow<Resep?> = resepQueries.semua()
         .asFlow()
         .mapToList(Dispatchers.Default)
         .map { rows -> rows.firstOrNull { it.id.toInt() == id }?.toDomain() }
 
     override fun cari(id: Int): Resep? = resepQueries.byId(id.toLong()).executeAsOneOrNull()?.toDomain()
 
-    suspend fun inisialisasi() {
+    override suspend fun inisialisasi() {
         if (resepQueries.jumlah().executeAsOne() == 0L) {
             db.transaction {
                 dataContoh.forEach(::simpanLokal)
@@ -52,7 +58,7 @@ object ResepRepository : FormResepStore {
         }
     }
 
-    suspend fun segarkan(sumber: SumberResepJaringan = SumberResepJaringan()) {
+    override suspend fun segarkan(sumber: SumberDataResep) {
         // Ambil seluruh data dahulu. Jika jaringan gagal, transaksi lokal tidak dimulai.
         val resepTerbaru = sumber.ambilDaftar()
         db.transaction {

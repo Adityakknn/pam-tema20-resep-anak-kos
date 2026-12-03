@@ -7,6 +7,9 @@ data class FormResepUiState(
     val porsi: String = "",
     val bahanTeks: String = "",   // satu bahan per baris
     val alatTeks: String = "",    // satu alat per baris
+    val fotoBytes: ByteArray? = null,
+    val pesanIzinFoto: String? = null,
+    val izinDitolakPermanen: Boolean = false,
     val sedangMengirim: Boolean = false,
     val pesan: String? = null
 ) {

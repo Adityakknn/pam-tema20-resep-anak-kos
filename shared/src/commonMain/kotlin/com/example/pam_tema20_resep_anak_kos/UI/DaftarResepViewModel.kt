@@ -3,7 +3,9 @@ package com.example.pam_tema20_resep_anak_kos.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pam_tema20_resep_anak_kos.data.ResepRepository
+import com.example.pam_tema20_resep_anak_kos.data.RepositoryResep
 import com.example.pam_tema20_resep_anak_kos.data.SumberResepJaringan
+import com.example.pam_tema20_resep_anak_kos.data.SumberDataResep
 import com.example.pam_tema20_resep_anak_kos.model.Resep
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.SharingStarted
@@ -13,8 +15,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class DaftarResepViewModel(private val sumber: SumberResepJaringan = SumberResepJaringan()) : ViewModel() {
-    val resep: StateFlow<List<Resep>> = ResepRepository.pantauSemua().stateIn(
+// TODO: TAMBAHAN KOIN & TEST
+class DaftarResepViewModel(
+    private val repository: RepositoryResep = ResepRepository,
+    private val sumber: SumberDataResep = SumberResepJaringan()
+) : ViewModel() {
+    val resep: StateFlow<List<Resep>> = repository.pantauSemua().stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5000),
         emptyList()
@@ -26,7 +32,7 @@ class DaftarResepViewModel(private val sumber: SumberResepJaringan = SumberResep
     init {
         viewModelScope.launch {
             try {
-                ResepRepository.inisialisasi()
+                repository.inisialisasi()
                 segarkanSekarang()
             } catch (e: CancellationException) {
                 throw e
@@ -49,7 +55,7 @@ class DaftarResepViewModel(private val sumber: SumberResepJaringan = SumberResep
     }
 
     private suspend fun segarkanSekarang() {
-        ResepRepository.segarkan(sumber)
+        repository.segarkan(sumber)
         _pesan.value = null
     }
 }

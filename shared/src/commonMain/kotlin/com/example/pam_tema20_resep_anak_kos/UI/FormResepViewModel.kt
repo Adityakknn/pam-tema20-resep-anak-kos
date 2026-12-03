@@ -1,10 +1,11 @@
 package com.example.pam_tema20_resep_anak_kos.ui
 
 import androidx.lifecycle.ViewModel
+import com.example.pam_tema20_resep_anak_kos.data.RepositoryResep
 import com.example.pam_tema20_resep_anak_kos.data.ResepRepository
 import com.example.pam_tema20_resep_anak_kos.data.SumberResepJaringan
+import com.example.pam_tema20_resep_anak_kos.data.SumberDataResep
 import com.example.pam_tema20_resep_anak_kos.data.FormDraf
-import com.example.pam_tema20_resep_anak_kos.data.FormResepStore // TODO: TAMBAHAN KOIN & TEST
 import com.example.pam_tema20_resep_anak_kos.model.Alat
 import com.example.pam_tema20_resep_anak_kos.model.Bahan
 import com.example.pam_tema20_resep_anak_kos.model.Resep
@@ -20,8 +21,12 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.Job
 
-class FormResepViewModel(private val idResep: Int? = null, private val penyimpanan: FormResepStore = ResepRepository) : ViewModel() { // TODO: TAMBAHAN KOIN & TEST
-    private val sumberJaringan = SumberResepJaringan()
+// TODO: TAMBAHAN KOIN & TEST
+class FormResepViewModel(
+    private val idResep: Int? = null,
+    private val repository: RepositoryResep = ResepRepository,
+    private val sumberJaringan: SumberDataResep = SumberResepJaringan()
+) : ViewModel() {
     private var penyimpananDrafAktif = idResep == null
     private var jobSimpanDraf: Job? = null
 
@@ -29,7 +34,7 @@ class FormResepViewModel(private val idResep: Int? = null, private val penyimpan
     val uiState: StateFlow<FormResepUiState> = _uiState.asStateFlow()
 
     init {
-        val resep = idResep?.let(penyimpanan::cari)
+        val resep = idResep?.let(repository::cari)
         if (resep != null) {
             _uiState.value = FormResepUiState(
                 nama = resep.nama,
@@ -37,10 +42,11 @@ class FormResepViewModel(private val idResep: Int? = null, private val penyimpan
                 durasiMenit = resep.durasiMenit.toString(),
                 porsi = resep.porsi.toString(),
                 bahanTeks = resep.daftarBahan.joinToString("\n") { "${it.nama}, ${it.jumlah}, ${it.satuan}, ${it.hargaEstimasi}" },
-                alatTeks = resep.daftarAlat.joinToString("\n") { "${it.namaAlat}, ${if (it.wajibAda) "wajib" else "belum"}" }
+                alatTeks = resep.daftarAlat.joinToString("\n") { "${it.namaAlat}, ${if (it.wajibAda) "wajib" else "belum"}" },
+                fotoBytes = resep.fotoBytes
             )
         } else if (idResep == null) {
-            penyimpanan.ambilDraf()?.let { draf ->
+            repository.ambilDraf()?.let { draf ->
                 _uiState.value = FormResepUiState(
                     nama = draf.nama,
                     deskripsi = draf.deskripsi,
@@ -56,7 +62,7 @@ class FormResepViewModel(private val idResep: Int? = null, private val penyimpan
             jobSimpanDraf = viewModelScope.launch {
                 _uiState.drop(1).debounce(500).collect { state ->
                     if (penyimpananDrafAktif) {
-                        penyimpanan.simpanDraf(
+                        repository.simpanDraf(
                             FormDraf(state.nama, state.deskripsi, state.durasiMenit, state.porsi, state.bahanTeks, state.alatTeks)
                         )
                     }
@@ -71,13 +77,20 @@ class FormResepViewModel(private val idResep: Int? = null, private val penyimpan
     fun ubahPorsi(v: String) = _uiState.update { it.copy(porsi = v.filter(Char::isDigit)) }
     fun ubahBahan(v: String) = _uiState.update { it.copy(bahanTeks = v) }
     fun ubahAlat(v: String) = _uiState.update { it.copy(alatTeks = v) }
+    fun ubahFoto(bytes: ByteArray?) = _uiState.update { it.copy(fotoBytes = bytes, pesanIzinFoto = null) }
+    fun fotoDitolak(permanen: Boolean) = _uiState.update {
+        it.copy(
+            pesanIzinFoto = "Kamera tidak tersedia atau izinnya ditolak. Resep tetap dapat disimpan tanpa foto.",
+            izinDitolakPermanen = permanen
+        )
+    }
 
     fun simpanResep(onSelesai: (Int) -> Unit = {}) {      
     val s = _uiState.value
     if (!s.bisaSimpan) return
 
-    val dataLama = idResep?.let(penyimpanan::cari)
-    val idBaru = dataLama?.id ?: penyimpanan.idBerikutnya()
+    val dataLama = idResep?.let(repository::cari)
+    val idBaru = dataLama?.id ?: repository.idBerikutnya()
     val resepBaru = Resep(
             id = idBaru,
             nama = s.nama.trim(),
@@ -87,14 +100,15 @@ class FormResepViewModel(private val idResep: Int? = null, private val penyimpan
             fotoUrl = dataLama?.fotoUrl,
             status = dataLama?.status ?: StatusResep.BelumDicoba,
             daftarBahan = parseBahan(s.bahanTeks),
-            daftarAlat = parseAlat(s.alatTeks)
+            daftarAlat = parseAlat(s.alatTeks),
+            fotoBytes = s.fotoBytes
     )
     viewModelScope.launch { // TODO: TAMBAHAN REST API
-        if (dataLama == null) penyimpanan.tambah(resepBaru) else penyimpanan.perbarui(resepBaru)
+        if (dataLama == null) repository.tambah(resepBaru) else repository.perbarui(resepBaru)
         if (idResep == null) {
             penyimpananDrafAktif = false
             jobSimpanDraf?.cancel()
-            penyimpanan.hapusDraf()
+            repository.hapusDraf()
         }
         _uiState.value = FormResepUiState()
         onSelesai(idBaru)
