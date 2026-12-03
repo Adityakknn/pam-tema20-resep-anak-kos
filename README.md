@@ -153,7 +153,8 @@ Total **15 pengujian** berhasil dijalankan dengan tingkat keberhasilan **100% (0
 | `KoinModuleTest` | `com.example.pam_tema20_resep_anak_kos.ui` | 1 | 0.007s | ✅ Passed | Verifikasi resolusi dependency Koin menggunakan modul uji. |
 | `SharedCommonTest` | `com.example.pam_tema20_resep_anak_kos` | 1 | 0.022s | ✅ Passed | Verifikasi dasar modul shared multiplatform. |
 
-![Hasil Uji ](docs/screenshots/offline-daftar.png)
+![Hasil Uji ]<img width="1600" height="715" alt="WhatsApp Image 2026-12-03 at 22 01 56" src="https://github.com/user-attachments/assets/b122d7d8-995c-4049-b265-6f2185493a30" />
+
 
 ### 3. Cara Menjalankan Test
 ```bash
