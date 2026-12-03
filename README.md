@@ -122,3 +122,35 @@ Driver dibuat melalui `DriverFactory` expect/actual di `shared/src/commonMain`, 
 Tangkapan layar daftar resep saat mode pesawat (isi setelah pengujian manual):
 
 ![Daftar resep saat mode pesawat](docs/screenshots/offline-daftar.png)
+
+## Checkpoint Minggu 8: 
+
+
+## Checkpoint Minggu 9: 
+
+
+## Checkpoint Minggu 10: Pengujian & Dependency Injection (Koin)
+
+Project ini mengimplementasikan Dependency Injection menggunakan **Koin** (`modulData`, `modulUi`, dan `modulUji`) serta pengujian otomatis yang dijalankan melalui `:shared:desktopTest` tanpa bergantung pada koneksi jaringan asli.
+
+### 1. Implementasi Fake Data Source
+- **Fake Sumber Data Utama (Resep):** Menyediakan data resep tiruan di memori beserta properti kontrol gagal untuk menyimulasikan respons sukses maupun error jaringan.
+- **Fake Sumber Data Fitur AI (Asisten):** Menyediakan respons tiruan asisten AI beserta properti kontrol gagal untuk menguji penanganan error pada fitur AI.
+
+### 2. Rincian Hasil Pengujian (`:shared:desktopTest`)
+Total **15 pengujian** berhasil dijalankan dengan tingkat keberhasilan **100% (0 failures)** dalam waktu **7.969 detik**:
+
+| Kelas Pengujian | Package | Jumlah Test | Durasi | Status | Cakupan Pengujian |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| `FormResepUiStateTest` | `com.example.pam_tema20_resep_anak_kos.ui` | 4 | 0.003s | ✅ Passed | Validasi input form, aturan simpan, dan perubahan state UI. |
+| `FormResepViewModelTest` | `com.example.pam_tema20_resep_anak_kos.ui` | 3 | 0.028s | ✅ Passed | Alur state `Memuat`, `Berhasil`, dan `Gagal` pada penyimpanan/data resep. |
+| `AsistenViewModelTest` | `com.example.pam_tema20_resep_anak_kos.ui` | 3 | 0.500s | ✅ Passed | Pengiriman prompt AI berhasil, penanganan error saat gagal, dan validasi input. |
+| `ComposeUiTest` | `com.example.pam_tema20_resep_anak_kos.ui` | 3 | 5.517s | ✅ Passed | Pengujian antarmuka (`runComposeUiTest`) pada Layar Form, Layar Daftar, dan Layar AI. |
+| `KoinModuleTest` | `com.example.pam_tema20_resep_anak_kos.ui` | 1 | 0.007s | ✅ Passed | Verifikasi resolusi dependency Koin menggunakan modul uji. |
+| `SharedCommonTest` | `com.example.pam_tema20_resep_anak_kos` | 1 | 0.022s | ✅ Passed | Verifikasi dasar modul shared multiplatform. |
+
+![Hasil Uji ](docs/screenshots/offline-daftar.png)
+
+### 3. Cara Menjalankan Test
+```bash
+./gradlew :shared:desktopTest --rerun-tasks
